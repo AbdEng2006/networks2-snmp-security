@@ -10,6 +10,7 @@ $mode = 0;
 $writes = 0;
 $stored = '';
 $scenario = 'success';
+if (!extension_loaded('snmp')) {
 function snmp_get_valueretrieval() { return $GLOBALS['mode']; }
 function snmp_set_valueretrieval($value) { $GLOBALS['mode'] = $value; }
 function snmp2_set($host, $community, $oid, $type, $value, $timeout, $retries)
@@ -23,6 +24,7 @@ function snmp2_get(...$args)
 {
     if ($GLOBALS['scenario'] === 'read-throws') throw new RuntimeException('Simulated read failure.');
     return $GLOBALS['scenario'] === 'mismatch' ? 'different' : $GLOBALS['stored'];
+}
 }
 function check(bool $condition, string $message): void
 {

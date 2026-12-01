@@ -17,6 +17,7 @@
 
 # Local tools, temporary files, and evidence awaiting review
 /tmp/
+/output/
 /tools/
 /vendor/
 /.idea/

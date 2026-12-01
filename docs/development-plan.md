@@ -24,8 +24,11 @@ Implement and verify in this order:
 - [x] Document PHP/HTML concepts and the request flow in English.
 - [x] Display all six requested System objects, verify 6/6 live reads, and handle per-field failures.
 - [x] Add validated POST forms for contact, name, and location, including form protection, failure handling, and readback.
-- [ ] Add the TCP array and `snmp2_get()` loop, skipping ID 13.
+- [x] Add the TCP array and `snmp2_get()` loop, skipping ID 13; verify 14/14 live reads.
+- [x] Complete the shared NetScope interface, responsive themes, search, filters, refresh, observed history, and copy controls.
 - [ ] Verify the full interface and write flows with the second student.
+
+Part 1 is implemented and verified on the primary workstation. See [the Part 1 guide](part-1-guide.md) and [verification record](verification.md). Second-student setup and any course-specific presentation/submission steps remain separate from implementation.
 
 ## 3. OpenSSL scripts
 

@@ -1,138 +1,146 @@
-# SNMP Manager & OpenSSL Lab
+# NetScope
 
-A PHP network management interface and Windows OpenSSL exercises for **Computer Networks 2 (10636455), Assignment 2, Fall 2026**.
+### A live SNMP network management console
 
-The project is developed incrementally: understand a concept, implement a small working step, verify it against a real agent, and document the result.
+**Computer Networks 2 · Assignment 2 · Fall 2026**
 
-## Current implementation
+NetScope is a PHP SNMP v2c manager with a complete System workspace and TCP telemetry explorer. It reads a real agent, verifies configuration changes with GET readback, and presents the results in a responsive technical console.
 
-The English web interface reads all six requested MIB-II System objects from the Windows SNMP agent. It includes:
+**Part 1 is implemented and verified on the primary Windows workstation. Part 2 OpenSSL scripts are not implemented.**
 
-- Live responses, numeric object identifiers, and an explanation of each field.
-- A refresh button that performs a new server-side read.
-- Success, failure, and waiting feedback.
-- The last attempt time in the browser's time zone and request duration.
-- A responsive layout, keyboard focus styles, and accessible status messages.
-- Escaped output and connection settings outside the public directory and Git.
-- Verified updates to contact, name, and location through validated POST forms.
+## Features
 
-**The assignment is not complete.** TCP statistics, certificate generation, and encryption scripts remain pending.
+### System management
 
-| Area | Progress |
-| --- | --- |
-| GitHub repository and documentation | Configured |
-| PHP SNMP extension and Windows agent | Configured; live reads verified |
-| Six-object System overview | Implemented; six live reads verified |
-| IntelliJ IDEA execution | Configured; execution confirmed by the student |
-| Contact, name, and location editing | Implemented; live SET/readback verified and originals restored |
-| TCP statistics page | Not implemented |
-| OpenSSL executable | Located and version checked |
-| OpenSSL Batch scripts | Not implemented |
+- All six required System objects: description, object ID, management uptime, contact, name, and location.
+- System Services intentionally excluded.
+- Validated updates to contact, name, and location with exact GET verification.
+- CSRF-protected forms, server-owned OID allowlist, safe output, and Post/Redirect/Get.
+- Device identity, access labels, copy controls, per-object errors, and raw response diagnostics.
 
-## Request flow
+### TCP telemetry
 
-```text
-Browser --HTTP--> PHP Manager --SNMP v2c GET--> Windows SNMP Agent
-Browser <--HTML-- PHP Manager <--System data-- Windows SNMP Agent
-```
+- All 14 required MIB-II TCP scalar objects, using `snmp2_get()` in a loop.
+- Object 13, the TCP connection table, is never queried.
+- ID, object name, numeric OID, description, returned type, value, and status.
+- Search and category filters with a clear empty state.
+- Actual established-connection observations and cumulative segment comparisons.
+- Correct zero/unavailable distinction and preservation of negative agent values.
 
-PHP sends the SNMP request; the browser renders the resulting HTML. CSS controls appearance, and JavaScript improves waiting feedback and time formatting. Refresh reloads the whole page; it does not use AJAX.
+### Interface
 
-The assignment has two independent implementation parts: the PHP SNMP manager and the OpenSSL Batch exercises. The generated certificates are not required to integrate with the PHP page or secure the SNMP connection.
-
-## Requirements
-
-- Windows with an installed, running SNMP Agent.
-- PHP with the SNMP extension. The verified local runtime is PHP 8.5.13 NTS x64.
-- An agent community permitting required reads and future writes, restricted to the intended manager address.
-- OpenSSL CLI and Windows `FC.exe` for the later security exercises.
-- Git; IntelliJ IDEA with PHP support is optional.
-
-Apache, a database, Composer, and a JavaScript build tool are not required for the current implementation.
+- Graphite/emerald dark theme and an optional light theme.
+- Responsive desktop/sidebar and mobile navigation.
+- Refresh without a full document reload; optional 10/30/60-second polling.
+- Real session history, loading progress, verified-save feedback, hover/focus transitions, and reduced-motion support.
+- Core navigation, reads, and forms remain functional without JavaScript.
+- Locally vendored icons; no CDN, database, account, or build step at runtime.
 
 ## Quick start
 
-Follow [Windows setup](docs/windows-setup.md) first. A clone does not include runtime binaries or machine-specific settings.
+### 1. Prepare the workstation
 
-### 1. Save connection settings
+Follow [Windows setup](docs/windows-setup.md) to install PHP with SNMP and configure the Windows SNMP Agent. The tested runtime is PHP 8.5.13 NTS x64. Portable binaries live in ignored `tools/php/` and are not included in a clone or source archive.
 
-From PowerShell in the repository root:
+The agent must permit the intended manager and the required writes. For this same-machine lab, manager and agent communicate using `127.0.0.1`.
+
+### 2. Save local settings
+
+From PowerShell in the project root:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\configure-snmp.ps1
 ```
 
-Enter the community configured in your own SNMP Service. Input is hidden. The script creates ignored `config/local.php`; it leaves an existing file unchanged. See `config/example.php` for the expected data structure.
+Enter the agent community at the hidden prompt. This creates ignored `config/local.php`; an existing file is preserved. `config/example.php` shows the expected structure without real credentials.
 
-### 2. Check the agent
+### 3. Verify the agent
 
 ```powershell
-.\scripts\php.bat scripts/check-snmp.php
+.\scripts\php.bat scripts/check-part1.php
 ```
 
-Expect `SNMP read succeeded (sysDescr.0)` followed by the actual device description. Failure returns a nonzero exit code.
+Expected on a fully supported agent:
 
-### 3. Start the web interface
+```text
+System: 6/6 objects received
+TCP: 14/14 objects received
+Read-only check; no settings were changed.
+```
+
+### 4. Start NetScope
 
 ```powershell
 .\scripts\php.bat -d display_errors=0 -S 127.0.0.1:8080 -t public
 ```
 
-Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/). Keep the terminal open; press `Ctrl+C` to stop.
+Open [System overview](http://127.0.0.1:8080/) or [TCP telemetry](http://127.0.0.1:8080/tcp.php). Keep the terminal open and stop with `Ctrl+C`.
 
-Alternatively, configure the default PHP interpreter in IntelliJ, select **SNMP Lab**, and press **Run**. This uses [http://127.0.0.1:8081/](http://127.0.0.1:8081/). Use the application root rather than the IDE preview URL on port 63342. See [IntelliJ setup](docs/windows-setup.md#intellij-idea).
+**IntelliJ:** configure the default PHP interpreter, select **SNMP Lab**, and press Run. Its local URL is [http://127.0.0.1:8081/](http://127.0.0.1:8081/). Use the application root, not the IDE preview URL on port 63342. Run only one server per port.
 
-## Repository structure
+## Architecture
 
 ```text
-.run/SNMP Lab.run.xml           Shared IntelliJ web-server configuration
-config/example.php             Configuration structure without credentials
-config/local.php               Local settings; ignored, not distributed
-public/index.php               SNMP request handling and HTML template
-public/assets/style.css        Responsive visual design
-public/assets/app.js           Waiting feedback and local-time display
-scripts/php.bat                Local PHP launcher with SNMP configuration
-scripts/check-snmp.php         Independent command-line read check
-scripts/configure-snmp.ps1     Hidden-input local configuration setup
-src/system-objects.php        Six System object definitions and OIDs
-src/system-editor.php         Validated SET and plain-value readback
-tests/system-editor.php       Isolated edit checks using fake SNMP functions
-docs/                          Requirements, setup, learning, and progress
-tools/                         Local PHP runtime; ignored, not distributed
+Browser --HTTP--> PHP manager --SNMP v2c GET/SET--> Agent
+Browser <--HTML-- PHP manager <--object values---- Agent
 ```
 
-Future TCP and security files will be added as their implementation begins.
-
-## Documentation
-
-| Guide | Contents |
+| Source | Responsibility |
 | --- | --- |
-| [Requirements](docs/requirements.md) | Assignment deliverables and submission checklist |
-| [Windows setup](docs/windows-setup.md) | PHP, SNMP, OpenSSL, IntelliJ, and troubleshooting |
-| [First web page lesson](docs/lesson-01-web-description.md) | Beginner walkthrough of PHP, HTML, and request flow |
-| [System group lesson](docs/lesson-02-system-group.md) | Object definitions, foreach loops, per-field errors, and the six-card UI |
-| [Editing lesson](docs/lesson-03-system-editing.md) | Nested arrays, foreach, POST, CSRF, SET, and verified readback |
-| [Development plan](docs/development-plan.md) | Completed steps, remaining work, and acceptance checks |
-| [Collaboration](docs/collaboration.md) | Proposed ownership, branches, review, and local settings |
+| `public/index.php` | System controller, editing, and presentation |
+| `public/tcp.php` | TCP statistics and presentation |
+| `public/assets/` | Themes, responsive layout, interactions, chart, vendored icons |
+| `src/web.php` | Shared page shell, request validation, escaping |
+| `src/snmp-client.php` | Configuration validation and independent read loop |
+| `src/system-objects.php` | Six System definitions and write flags |
+| `src/tcp-objects.php` | Fourteen TCP definitions and categories |
+| `src/system-editor.php` | Input validation, SET, exact readback |
+| `scripts/` | PHP launcher, local setup, live read-only diagnostics |
+| `tests/` | Isolated checks using fake SNMP functions |
+| `.run/SNMP Lab.run.xml` | Shared IntelliJ server configuration |
 
-## Verification and limitations
+## Tests and verification
 
-Previously verified: PHP syntax, live CLI and HTTP reads, refresh behavior, a 390-pixel layout without horizontal overflow, the missing-extension error state, a 404 for `/config/local.php`, and absence of the community from HTML. The student subsequently confirmed execution from IntelliJ.
-
-All six System reads and the three writable objects were verified. Temporary write values were restored to the originals. Isolated edit checks cover invalid requests, denied SET, and unconfirmed readback. Partial and complete read failures and HTML escaping were also checked using temporary fixtures. Cryptographic workflows have not been tested. Request duration includes local processing and is not network-only latency. Values are shown as returned by the agent; operating-system labels may reflect the agent's own reporting conventions.
-
-Run the isolated edit checks without loading extensions:
+Run isolated tests without loading the real SNMP extension:
 
 ```powershell
 .\tools\php\php.exe -n tests/system-editor.php
+.\tools\php\php.exe -n tests/snmp-client.php
 ```
 
-The three edit inputs accept up to 255 printable ASCII characters. An empty value clears the selected field. Each save updates one object and verifies it with GET. A lost acknowledgement or failed readback is reported as unconfirmed; inspect the current value before retrying. Refresh does not repeat a completed POST.
+Live verification passed for System 6/6, TCP 14/14, and all three writable fields. Temporary values were restored and checked. Browser testing covered navigation, themes, filtering, search, manual/automatic refresh, actual history, mobile layout, and verified saving. See the [verification record](docs/verification.md) for evidence and limits.
 
-## Local data and credentials
+## Documentation
 
-The Git ignore rules exclude `config/local.php`, `.idea/`, `tools/`, temporary files, generated keys, certificates, ciphertext, decrypted files, and hashes. The instructor's handout and original helper file remain local. Review screenshots and new artifacts before committing.
+- [Part 1 guide](docs/part-1-guide.md): operation, architecture, semantics, and presentation sequence.
+- [Windows and IntelliJ setup](docs/windows-setup.md): prerequisites and troubleshooting.
+- [Requirements checklist](docs/requirements.md): assignment scope and submission notes.
+- [Design system](docs/design-system.md): layout, themes, motion, and interaction rules.
+- [Collaboration](docs/collaboration.md): proposed responsibilities, branches, and review.
+- [Development plan](docs/development-plan.md): implementation progress and remaining work.
+- Learning milestones: [first page](docs/lesson-01-web-description.md), [six objects](docs/lesson-02-system-group.md), [verified editing](docs/lesson-03-system-editing.md).
 
-The local configuration uses base64 for safe PHP embedding, **not encryption**. SNMP v2c communities are not encrypted in transit. Keep credentials out of this public repository and use the intended lab environment.
+## Important behavior
 
-No license has been selected. Course submission requirements remain governed by the handout.
+- Editing accepts 0–255 printable ASCII characters. An empty value clears the selected field.
+- An unacknowledged SET may have reached the agent; inspect the value before retrying. No multi-field transaction or automatic rollback is claimed.
+- TCP counts are agent counters, not throughput rates. History contains only actual observations in the current browser session; it is not continuous monitoring.
+- Automatic refresh pauses while the document is hidden, a request is pending, or an editor is open/dirty.
+- Unknown objects and partial failures remain visible as unavailable; no sample values replace them.
+- Management uptime is not necessarily Windows uptime. Raw agent values are retained in diagnostics/table output.
+
+## Credentials and source distribution
+
+Never commit `config/local.php`, communities, private keys, or personal certificate data. Local settings, runtime tools, IDE state, output archives, cryptographic outputs, and instructor originals are ignored by Git. Base64 in the local setup file is safe string embedding, not encryption.
+
+The PHP server binds to loopback for this lab. This is not an authenticated production administration service. SNMP v2c does not encrypt communities in transit.
+
+The Part 1 source archive is generated under ignored `output/part1/`. It excludes configuration secrets, runtime binaries, user screenshots, and `.git`. Recreate local settings and install the runtime on another workstation before running it.
+
+Regenerate the archive from PowerShell:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-part1.ps1
+```
+
+Lucide 0.468.0 is distributed with its license in `public/assets/vendor`. No project-wide license has been selected. Both students must satisfy the course submission rules individually; a video is only needed if requested by the teaching assistant.
