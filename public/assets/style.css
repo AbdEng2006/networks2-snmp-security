@@ -524,3 +524,13 @@ button:disabled .refresh-icon {
     .system-grid { grid-template-columns: minmax(0, 1fr); padding: 20px; }
     .panel-heading { align-items: flex-start; flex-wrap: wrap; }
 }
+
+/* Editing is restricted to the three writable System fields. */
+.edit-form { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.edit-form label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; }
+.edit-form input[type="text"] { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #b4c9bd; border-radius: 8px; color: var(--ink); background: white; font: 14px "Segoe UI", sans-serif; }
+.edit-form input:focus-visible { outline: 3px solid #b1cc55; outline-offset: 2px; }
+.edit-hint, .edit-status { font-size: 11px; color: var(--muted); margin: 8px 0 12px; }
+.edit-status:empty { display: none; }
+.write-feedback { margin: 20px 30px 0; padding: 14px 18px; border-radius: 8px; font-size: 13px; }
+@media (max-width: 650px) { .write-feedback { margin: 20px 20px 0; } }

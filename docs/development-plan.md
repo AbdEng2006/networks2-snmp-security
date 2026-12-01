@@ -8,7 +8,7 @@
 - [x] Restore GitHub authentication, create the remote, and push the initial commit.
 - [x] Locate or install PHP with SNMP support and OpenSSL.
 - [x] Configure the PC's SNMP agent and verify a live description read.
-- [ ] Verify permitted write objects with readback and restoration.
+- [x] Verify permitted write objects with readback and restoration.
 
 GitHub authentication is restored for `AbdEng2006`, and the public remote is configured. Portable PHP and Git's OpenSSL have been located/configured; see [Windows setup](windows-setup.md) for verified versions and remaining agent setup.
 
@@ -23,7 +23,7 @@ Implement and verify in this order:
 - [x] Configure IntelliJ execution; the student confirmed successful startup.
 - [x] Document PHP/HTML concepts and the request flow in English.
 - [x] Display all six requested System objects, verify 6/6 live reads, and handle per-field failures.
-- [ ] Add validated POST forms for contact, name, and location, including form protection, failure handling, and readback.
+- [x] Add validated POST forms for contact, name, and location, including form protection, failure handling, and readback.
 - [ ] Add the TCP array and `snmp2_get()` loop, skipping ID 13.
 - [ ] Verify the full interface and write flows with the second student.
 

@@ -14,8 +14,9 @@ The English web interface reads all six requested MIB-II System objects from the
 - The last attempt time in the browser's time zone and request duration.
 - A responsive layout, keyboard focus styles, and accessible status messages.
 - Escaped output and connection settings outside the public directory and Git.
+- Verified updates to contact, name, and location through validated POST forms.
 
-**The assignment is not complete.** System editing, TCP statistics, certificate generation, and encryption scripts remain pending.
+**The assignment is not complete.** TCP statistics, certificate generation, and encryption scripts remain pending.
 
 | Area | Progress |
 | --- | --- |
@@ -23,7 +24,7 @@ The English web interface reads all six requested MIB-II System objects from the
 | PHP SNMP extension and Windows agent | Configured; live reads verified |
 | Six-object System overview | Implemented; six live reads verified |
 | IntelliJ IDEA execution | Configured; execution confirmed by the student |
-| Contact, name, and location editing | Not implemented |
+| Contact, name, and location editing | Implemented; live SET/readback verified and originals restored |
 | TCP statistics page | Not implemented |
 | OpenSSL executable | Located and version checked |
 | OpenSSL Batch scripts | Not implemented |
@@ -94,6 +95,8 @@ scripts/php.bat                Local PHP launcher with SNMP configuration
 scripts/check-snmp.php         Independent command-line read check
 scripts/configure-snmp.ps1     Hidden-input local configuration setup
 src/system-objects.php        Six System object definitions and OIDs
+src/system-editor.php         Validated SET and plain-value readback
+tests/system-editor.php       Isolated edit checks using fake SNMP functions
 docs/                          Requirements, setup, learning, and progress
 tools/                         Local PHP runtime; ignored, not distributed
 ```
@@ -108,6 +111,7 @@ Future TCP and security files will be added as their implementation begins.
 | [Windows setup](docs/windows-setup.md) | PHP, SNMP, OpenSSL, IntelliJ, and troubleshooting |
 | [First web page lesson](docs/lesson-01-web-description.md) | Beginner walkthrough of PHP, HTML, and request flow |
 | [System group lesson](docs/lesson-02-system-group.md) | Object definitions, foreach loops, per-field errors, and the six-card UI |
+| [Editing lesson](docs/lesson-03-system-editing.md) | Nested arrays, foreach, POST, CSRF, SET, and verified readback |
 | [Development plan](docs/development-plan.md) | Completed steps, remaining work, and acceptance checks |
 | [Collaboration](docs/collaboration.md) | Proposed ownership, branches, review, and local settings |
 
@@ -115,7 +119,15 @@ Future TCP and security files will be added as their implementation begins.
 
 Previously verified: PHP syntax, live CLI and HTTP reads, refresh behavior, a 390-pixel layout without horizontal overflow, the missing-extension error state, a 404 for `/config/local.php`, and absence of the community from HTML. The student subsequently confirmed execution from IntelliJ.
 
-All six System reads were verified. Partial and complete failure handling and HTML escaping were checked using temporary fixtures. SNMP writes and cryptographic workflows have not been tested. Request duration includes local processing and is not network-only latency. Values are shown as returned by the agent; operating-system labels may reflect the agent's own reporting conventions.
+All six System reads and the three writable objects were verified. Temporary write values were restored to the originals. Isolated edit checks cover invalid requests, denied SET, and unconfirmed readback. Partial and complete read failures and HTML escaping were also checked using temporary fixtures. Cryptographic workflows have not been tested. Request duration includes local processing and is not network-only latency. Values are shown as returned by the agent; operating-system labels may reflect the agent's own reporting conventions.
+
+Run the isolated edit checks without loading extensions:
+
+```powershell
+.\tools\php\php.exe -n tests/system-editor.php
+```
+
+The three edit inputs accept up to 255 printable ASCII characters. An empty value clears the selected field. Each save updates one object and verifies it with GET. A lost acknowledgement or failed readback is reported as unconfirmed; inspect the current value before retrying. Refresh does not repeat a completed POST.
 
 ## Local data and credentials
 

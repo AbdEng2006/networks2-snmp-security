@@ -1,5 +1,7 @@
 # Lesson 2: Read the six System group objects
 
+This lesson describes the read-only increment. [Lesson 3](lesson-03-system-editing.md) extends it with verified editing; its forms are present in the current page.
+
 ## What changed
 
 The web page now reads all six System scalars requested by the assignment. System Services (`sysServices`, suffix 7) is deliberately excluded. This increment is read-only: the three editable fields will be implemented separately.

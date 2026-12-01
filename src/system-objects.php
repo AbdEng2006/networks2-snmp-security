@@ -18,16 +18,19 @@ return [
         'help' => 'Time since the network management subsystem was last initialized; not necessarily OS uptime.',
     ],
     'sysContact' => [
+        'editable' => true,
         'label' => 'System contact',
         'oid' => '1.3.6.1.2.1.1.4.0',
         'help' => 'Contact information for the person responsible for this system.',
     ],
     'sysName' => [
+        'editable' => true,
         'label' => 'System name',
         'oid' => '1.3.6.1.2.1.1.5.0',
         'help' => 'The administratively assigned name of the system.',
     ],
     'sysLocation' => [
+        'editable' => true,
         'label' => 'System location',
         'oid' => '1.3.6.1.2.1.1.6.0',
         'help' => 'The configured physical location of the system.',

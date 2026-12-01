@@ -9,6 +9,16 @@ if (!in_array($requestPath, ['/', '/index.php'], true)) {
     exit;
 }
 $objects = require dirname(__DIR__) . '/src/system-objects.php';
+require dirname(__DIR__) . '/src/system-editor.php';
+session_start([
+    'use_strict_mode' => true,
+    'cookie_httponly' => true,
+    'cookie_samesite' => 'Strict',
+]);
+$_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+$csrf = $_SESSION['csrf'];
+$feedback = $_SESSION['feedback'] ?? null;
+unset($_SESSION['feedback']);
 $readings = [];
 $successfulReads = 0;
 $error = null;
@@ -31,6 +41,15 @@ try {
         || !is_int($config['retries']) || $config['retries'] < 0) {
         throw new RuntimeException('Local connection settings are incomplete or invalid.');
     }
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $_SESSION['feedback'] = updateSystemField($objects, $config, $_POST, $csrf);
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+        // POST -> redirect -> GET: refreshing the result does not repeat SET.
+        session_write_close();
+        header('Location: /', true, 303);
+        exit;
+    }
+    session_write_close();
     // Each iteration performs one GET and stores an independent result.
     foreach ($objects as $name => $object) {
         try {
@@ -88,6 +107,11 @@ function escape(string $value): string
                 <div><span class="label">SYSTEM INFORMATION</span><h2 id="result-title">System overview <span><?= $successfulReads ?> / <?= count($objects) ?> objects read</span></h2></div>
                 <span class="status <?= escape($statusClass) ?>"><i aria-hidden="true"></i><?= escape($statusText) ?></span>
             </div>
+            <?php if ($feedback !== null): ?>
+                <div class="write-feedback <?= escape($feedback['type']) ?>" role="status">
+                    <?= escape($feedback['message']) ?>
+                </div>
+            <?php endif; ?>
             <?php if ($error !== null): ?>
                 <div class="error-box" role="alert"><strong>Could not retrieve system information</strong><p><?= escape($error) ?></p><span>Check the connection, then refresh to try again.</span></div>
             <?php else: ?>
@@ -106,6 +130,19 @@ function escape(string $value): string
                             <?php else: ?>
                                 <pre class="response object-response" dir="ltr"><?= escape($reading['value']) ?></pre>
                             <?php endif; ?>
+                            <?php if ($object['editable'] ?? false): ?>
+                                <form method="post" action="/" class="edit-form">
+                                    <input type="hidden" name="csrf" value="<?= escape($csrf) ?>">
+                                    <input type="hidden" name="field" value="<?= escape($name) ?>">
+                                    <label for="<?= escape($name) ?>-value">New <?= escape(strtolower($object['label'])) ?></label>
+                                    <input id="<?= escape($name) ?>-value" name="value" type="text" maxlength="255"
+                                           value="<?= escape(($feedback['field'] ?? null) === $name ? $feedback['draft'] : '') ?>"
+                                           autocomplete="off" spellcheck="false" aria-describedby="<?= escape($name) ?>-hint">
+                                    <p id="<?= escape($name) ?>-hint" class="edit-hint">Up to 255 printable ASCII characters. An empty value clears this field.</p>
+                                    <button type="submit"><span data-button-label>Save <?= escape(strtolower($object['label'])) ?></span></button>
+                                    <p class="edit-status" role="status" aria-live="polite"></p>
+                                </form>
+                            <?php endif; ?>
                         </article>
                     <?php endforeach; ?>
                 </div>
@@ -115,7 +152,7 @@ function escape(string $value): string
             <p class="loading-text" id="loading-status" role="status" aria-live="polite"></p>
         </section>
         <section class="flow" aria-label="Request flow"><div><span>01</span><strong>Browser</strong><small>Request the page</small></div><b aria-hidden="true">→</b><div><span>02</span><strong>PHP Manager</strong><small>Send six SNMP GETs</small></div><b aria-hidden="true">→</b><div><span>03</span><strong>SNMP Agent</strong><small>Return system values</small></div></section>
-        <p class="scope-note">Read-only overview. Contact, name, and location editing will be added in the next step. System Services is excluded.</p>
+        <p class="scope-note">Contact, name, and location support verified updates. Other objects are read-only. System Services is excluded.</p>
     </main>
     <footer class="site-footer"><span dir="ltr">NETWORKS 2 / SNMP & SECURITY</span><span>LIVE DATA · NO SAMPLE VALUES</span></footer>
 </div>

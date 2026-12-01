@@ -13,3 +13,13 @@ document.querySelector('#refresh-form').addEventListener('submit', (event) => {
     button.querySelector('[data-button-label]').textContent = 'Reading…';
     document.querySelector('#loading-status').textContent = 'Waiting for the SNMP agent…';
 });
+
+document.querySelectorAll('.edit-form').forEach((form) => {
+    form.addEventListener('submit', () => {
+        const button = form.querySelector('button');
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        button.querySelector('[data-button-label]').textContent = 'Saving…';
+        form.querySelector('.edit-status').textContent = 'Sending SET and verifying the saved value…';
+    });
+});
