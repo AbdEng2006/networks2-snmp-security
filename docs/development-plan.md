@@ -22,7 +22,7 @@ Implement and verify in this order:
 - [x] Display the description in an English responsive web page with refresh, success/error feedback, escaped output, and timestamps.
 - [x] Configure IntelliJ execution; the student confirmed successful startup.
 - [x] Document PHP/HTML concepts and the request flow in English.
-- [ ] Display all six requested System objects.
+- [x] Display all six requested System objects, verify 6/6 live reads, and handle per-field failures.
 - [ ] Add validated POST forms for contact, name, and location, including form protection, failure handling, and readback.
 - [ ] Add the TCP array and `snmp2_get()` loop, skipping ID 13.
 - [ ] Verify the full interface and write flows with the second student.

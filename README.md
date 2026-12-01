@@ -6,24 +6,24 @@ The project is developed incrementally: understand a concept, implement a small 
 
 ## Current implementation
 
-The English web interface reads the Windows SNMP agent's real system description (`sysDescr.0`). It includes:
+The English web interface reads all six requested MIB-II System objects from the Windows SNMP agent. It includes:
 
-- A live response and its numeric object identifier.
+- Live responses, numeric object identifiers, and an explanation of each field.
 - A refresh button that performs a new server-side read.
 - Success, failure, and waiting feedback.
 - The last attempt time in the browser's time zone and request duration.
 - A responsive layout, keyboard focus styles, and accessible status messages.
 - Escaped output and connection settings outside the public directory and Git.
 
-**The assignment is not complete.** The other System objects, editable fields, TCP statistics, certificate script, and encryption script remain pending.
+**The assignment is not complete.** System editing, TCP statistics, certificate generation, and encryption scripts remain pending.
 
 | Area | Progress |
 | --- | --- |
 | GitHub repository and documentation | Configured |
 | PHP SNMP extension and Windows agent | Configured; live reads verified |
-| System description web page | Implemented and verified |
+| Six-object System overview | Implemented; six live reads verified |
 | IntelliJ IDEA execution | Configured; execution confirmed by the student |
-| Remaining System objects and SNMP SET | Not implemented |
+| Contact, name, and location editing | Not implemented |
 | TCP statistics page | Not implemented |
 | OpenSSL executable | Located and version checked |
 | OpenSSL Batch scripts | Not implemented |
@@ -32,7 +32,7 @@ The English web interface reads the Windows SNMP agent's real system description
 
 ```text
 Browser --HTTP--> PHP Manager --SNMP v2c GET--> Windows SNMP Agent
-Browser <--HTML-- PHP Manager <--sysDescr.0---- Windows SNMP Agent
+Browser <--HTML-- PHP Manager <--System data-- Windows SNMP Agent
 ```
 
 PHP sends the SNMP request; the browser renders the resulting HTML. CSS controls appearance, and JavaScript improves waiting feedback and time formatting. Refresh reloads the whole page; it does not use AJAX.
@@ -93,6 +93,7 @@ public/assets/app.js           Waiting feedback and local-time display
 scripts/php.bat                Local PHP launcher with SNMP configuration
 scripts/check-snmp.php         Independent command-line read check
 scripts/configure-snmp.ps1     Hidden-input local configuration setup
+src/system-objects.php        Six System object definitions and OIDs
 docs/                          Requirements, setup, learning, and progress
 tools/                         Local PHP runtime; ignored, not distributed
 ```
@@ -106,6 +107,7 @@ Future TCP and security files will be added as their implementation begins.
 | [Requirements](docs/requirements.md) | Assignment deliverables and submission checklist |
 | [Windows setup](docs/windows-setup.md) | PHP, SNMP, OpenSSL, IntelliJ, and troubleshooting |
 | [First web page lesson](docs/lesson-01-web-description.md) | Beginner walkthrough of PHP, HTML, and request flow |
+| [System group lesson](docs/lesson-02-system-group.md) | Object definitions, foreach loops, per-field errors, and the six-card UI |
 | [Development plan](docs/development-plan.md) | Completed steps, remaining work, and acceptance checks |
 | [Collaboration](docs/collaboration.md) | Proposed ownership, branches, review, and local settings |
 
@@ -113,7 +115,7 @@ Future TCP and security files will be added as their implementation begins.
 
 Previously verified: PHP syntax, live CLI and HTTP reads, refresh behavior, a 390-pixel layout without horizontal overflow, the missing-extension error state, a 404 for `/config/local.php`, and absence of the community from HTML. The student subsequently confirmed execution from IntelliJ.
 
-SNMP writes, remaining objects, and cryptographic workflows have not been tested. Request duration includes local processing and is not network-only latency. The description is shown as returned by the agent; operating-system labels may reflect the agent's own reporting conventions.
+All six System reads were verified. Partial and complete failure handling and HTML escaping were checked using temporary fixtures. SNMP writes and cryptographic workflows have not been tested. Request duration includes local processing and is not network-only latency. Values are shown as returned by the agent; operating-system labels may reflect the agent's own reporting conventions.
 
 ## Local data and credentials
 

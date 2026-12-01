@@ -497,3 +497,30 @@ button:disabled .refresh-icon {
         animation:none;
     }
 }
+
+/* System object cards share a single metadata definition with the GET loop. */
+.system-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    padding: 26px 30px;
+}
+.system-object {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+}
+.system-object.wide { grid-column: 1 / -1; }
+.object-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.object-heading h3 { margin: 0; font-size: 15px; }
+.object-name { font: 11px Consolas, monospace; color: var(--accent); }
+.object-help { margin: 8px 0; font-size: 12px; color: var(--muted); }
+.object-oid { display: block; font-size: 11px; overflow-wrap: anywhere; color: var(--muted); }
+.object-response { margin: 14px 0 0; min-height: auto; padding: 16px; font-size: 12px; }
+.object-error { margin: 14px 0 0; padding: 14px; border-radius: 8px; background: #fff0ed; color: #a83d2f; font-size: 12px; }
+.partial { background: #fff5da; color: #805b12; }
+@media (max-width: 650px) {
+    .system-grid { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+    .panel-heading { align-items: flex-start; flex-wrap: wrap; }
+}

@@ -8,8 +8,8 @@ Send requests to an SNMP agent running on a PC and present responses using an at
 
 ### System page
 
-- [ ] Display all requested System group items, excluding System Services.
-- [ ] Display description, object ID, uptime, contact, name, and location.
+- [x] Display all requested System group items, excluding System Services.
+- [x] Display description, object ID, uptime, contact, name, and location.
 - [ ] Allow editing `sysContact`, `sysName`, and `sysLocation`.
 - [ ] Configure the agent/community to permit writes to these objects.
 
