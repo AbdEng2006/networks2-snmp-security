@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "NetScope - Part 1 Architecture",
+    "locale": "en",
+    "output": "docs/architecture/netscope.html",
+    "quality_profile": "showcase",
+    "repository": {"url":"https://github.com/AbdEng2006/networks2-snmp-security.git","revision":"24792edad9de8a1b33fb838bbe6a68685e2e5e94"}
+  },
+  "layout": {"mode":"auto"},
+  "components": [
+    {"id":"browser","type":"frontend","label":"Browser console","sublabel":"HTML / CSS / JavaScript","explanation":"Displays server-rendered System and TCP pages. JavaScript fetches HTML to refresh the workspace; ordinary navigation and forms work without JavaScript. Session history is browser-local; the browser never sends SNMP packets.","sources":[{"path":"public/assets/app.js","line":146,"end_line":180},{"path":"public/tcp.php","line":23,"end_line":34}]},
+    {"id":"manager","type":"backend","label":"PHP SNMP manager","sublabel":"System + TCP controllers","explanation":"public/index.php reads six System scalars and handles single-field POST updates. public/tcp.php reads fourteen TCP scalars. The shared snmp-client.php loops over definitions and isolates per-object failures. system-editor.php checks CSRF, the editable-field allowlist, and printable ASCII length before SET; it reports success only after an exact GET readback.","sources":[{"path":"public/index.php","line":2,"end_line":24},{"path":"public/tcp.php","line":2,"end_line":24},{"path":"src/system-editor.php","line":15,"end_line":51}]},
+    {"id":"agent","type":"external","label":"Windows SNMP Agent","sublabel":"Configured host / UDP 161","explanation":"Receives SNMP v2c GET and SET operations from PHP. The documented local lab uses 127.0.0.1. Agent access permissions determine whether a write is accepted; READ ONLY permits reads but rejects writes. System and TCP values originate here, not in a database.","sources":[{"path":"src/snmp-client.php","line":23,"end_line":39},{"path":"src/system-editor.php","line":4,"end_line":12},{"path":"docs/windows-setup.md","line":72,"end_line":76}]},
+    {"id":"settings","type":"security","label":"Local connection settings","sublabel":"config/local.php - ignored","explanation":"PHP loads and validates host, community, timeout and retries. The real file is outside the public document root and is ignored by Git. The committed example contains a placeholder, not the local community. These settings are not a browser input.","sources":[{"path":"src/snmp-client.php","line":3,"end_line":20},{"path":"config/example.php","line":3,"end_line":8},{"path":".gitignore","line":9,"end_line":14}]},
+    {"id":"definitions","type":"backend","label":"Server-owned OID catalog","sublabel":"6 System / 14 TCP scalars","explanation":"system-objects.php supplies six System definitions, with only contact, name and location marked editable. tcp-objects.php supplies fourteen scalar OIDs, excluding table 13. Controllers select these catalogs; the browser cannot choose an arbitrary write OID.","sources":[{"path":"src/system-objects.php","line":3,"end_line":38},{"path":"public/tcp.php","line":4,"end_line":11},{"path":"src/tcp-objects.php"}]}
+  ],
+  "connections": [
+    {"id":"http-request","from":"browser","to":"manager","label":"HTTP GET / POST","variant":"emphasis"},
+    {"id":"html-response","from":"manager","to":"browser","label":"HTML + feedback"},
+    {"id":"agent-read","from":"manager","to":"agent","label":"SNMP v2c GET","variant":"emphasis"},
+    {"id":"agent-write","from":"manager","to":"agent","label":"Validated SET + GET","variant":"security"},
+    {"id":"agent-reply","from":"agent","to":"manager","label":"Values / status"},
+    {"id":"read-settings","from":"manager","to":"settings","label":"Load settings"},
+    {"id":"read-catalog","from":"manager","to":"definitions","label":"Load OIDs"}
+  ],
+  "cards": [
+    {"dot":"cyan","title":"Read a snapshot","items":["Browser requests / or /tcp.php over local HTTP.","PHP reads each selected OID using snmp2_get().", "PHP renders values or per-object errors into HTML."]},
+    {"dot":"emerald","title":"Save and verify","items":["POST accepts only contact, name or location, with a valid CSRF token and 0-255 printable ASCII characters.","PHP issues SET; an acknowledged SET triggers an exact GET readback.","Matching readback means success. Rejection or unconfirmed readback produces explicit feedback; POST redirects with HTTP 303."]},
+    {"dot":"amber","title":"Runtime scope","items":["Local PHP server: port 8080 in the terminal or 8081 in IntelliJ; public/ is the document root.","The default lab agent is on the same workstation; the host is configurable.","No database or cloud backend. Browser chart history is session-local. Part 2 OpenSSL scripts are outside this diagram."]}
+  ]
+}

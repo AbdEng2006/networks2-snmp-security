@@ -38,6 +38,14 @@ NetScope is a PHP SNMP v2c manager with a complete System workspace and TCP tele
 
 ## Quick start
 
+**New teammate? Start with [Clone, configure and run on Windows](docs/teammate-setup.md).** It includes first checkout, safe updates, PHP/SNMP prerequisites, private settings and workstation verification. After setup, launch with:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1
+```
+
+The launcher performs read-only environment/agent checks before starting. PHP binaries and your community must be configured locally; they are not downloaded by Git.
+
 ### 1. Prepare the workstation
 
 Follow [Windows setup](docs/windows-setup.md) to install PHP with SNMP and configure the Windows SNMP Agent. The tested runtime is PHP 8.5.13 NTS x64. Portable binaries live in ignored `tools/php/` and are not included in a clone or source archive.
@@ -80,10 +88,11 @@ Open [System overview](http://127.0.0.1:8080/) or [TCP telemetry](http://127.0.0
 
 ## Architecture
 
-```text
-Browser --HTTP--> PHP manager --SNMP v2c GET/SET--> Agent
-Browser <--HTML-- PHP manager <--object values---- Agent
-```
+![NetScope Part 1 architecture](docs/architecture/netscope.svg)
+
+The browser exchanges HTTP requests and rendered HTML with PHP. PHP communicates with the configured SNMP Agent, using server-owned OIDs and local connection settings. A save requires validation, SET acknowledgement, and an exact GET readback before success is reported.
+
+Open the [interactive Archify diagram](docs/architecture/netscope.html) after downloading it, or read the [architecture walkthrough](docs/architecture/README.md). The diagram covers implemented Part 1; Part 2 is outside its scope.
 
 | Source | Responsibility |
 | --- | --- |

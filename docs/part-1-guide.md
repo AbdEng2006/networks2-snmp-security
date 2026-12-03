@@ -14,6 +14,12 @@ Part 1 is a working PHP SNMP v2c manager with two pages. All values originate fr
 
 Part 2 OpenSSL Batch scripts are outside this release's implementation scope.
 
+## Architecture diagram
+
+![NetScope Part 1 architecture](architecture/netscope.svg)
+
+See the [architecture walkthrough](architecture/README.md) for component responsibilities and the read/write paths. Download and open the [interactive Archify diagram](architecture/netscope.html) to inspect source references and component details.
+
 ## Start
 
 Complete [Windows setup](windows-setup.md) and create your own ignored `config/local.php`. Then:
