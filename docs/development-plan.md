@@ -8,7 +8,7 @@
 - [x] Restore GitHub authentication, create the remote, and push the initial commit.
 - [x] Locate or install PHP with SNMP support and OpenSSL.
 - [x] Configure the PC's SNMP agent and verify a live description read.
-- [ ] Verify permitted write objects with readback and restoration.
+- [x] Verify permitted write objects with readback and restoration.
 
 GitHub authentication is restored for `AbdEng2006`, and the public remote is configured. Portable PHP and Git's OpenSSL have been located/configured; see [Windows setup](windows-setup.md) for verified versions and remaining agent setup.
 
@@ -22,10 +22,13 @@ Implement and verify in this order:
 - [x] Display the description in an English responsive web page with refresh, success/error feedback, escaped output, and timestamps.
 - [x] Configure IntelliJ execution; the student confirmed successful startup.
 - [x] Document PHP/HTML concepts and the request flow in English.
-- [ ] Display all six requested System objects.
-- [ ] Add validated POST forms for contact, name, and location, including form protection, failure handling, and readback.
-- [ ] Add the TCP array and `snmp2_get()` loop, skipping ID 13.
+- [x] Display all six requested System objects, verify 6/6 live reads, and handle per-field failures.
+- [x] Add validated POST forms for contact, name, and location, including form protection, failure handling, and readback.
+- [x] Add the TCP array and `snmp2_get()` loop, skipping ID 13; verify 14/14 live reads.
+- [x] Complete the shared NetScope interface, responsive themes, search, filters, refresh, observed history, and copy controls.
 - [ ] Verify the full interface and write flows with the second student.
+
+Part 1 is implemented and verified on the primary workstation. See [the Part 1 guide](part-1-guide.md) and [verification record](verification.md). Second-student setup and any course-specific presentation/submission steps remain separate from implementation.
 
 ## 3. OpenSSL scripts
 

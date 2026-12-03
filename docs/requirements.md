@@ -8,17 +8,17 @@ Send requests to an SNMP agent running on a PC and present responses using an at
 
 ### System page
 
-- [ ] Display all requested System group items, excluding System Services.
-- [ ] Display description, object ID, uptime, contact, name, and location.
-- [ ] Allow editing `sysContact`, `sysName`, and `sysLocation`.
-- [ ] Configure the agent/community to permit writes to these objects.
+- [x] Display all requested System group items, excluding System Services.
+- [x] Display description, object ID, uptime, contact, name, and location.
+- [x] Allow editing `sysContact`, `sysName`, and `sysLocation`.
+- [x] Configure the agent/community to permit writes to these objects.
 
 ### TCP page
 
-- [ ] Use `snmp2_get()` in a loop over `1.3.6.1.2.1.6.X`, X = 1..15, excluding 13 (the TCP connection table).
-- [ ] Store object names in an array and display ID, name, and returned value/type.
-- [ ] Query scalar instances using the `.0` suffix during implementation.
-- [ ] Show actual agent values, not the example numbers printed in the handout.
+- [x] Use `snmp2_get()` in a loop over `1.3.6.1.2.1.6.X`, X = 1..15, excluding 13 (the TCP connection table).
+- [x] Store object names in an array and display ID, name, and returned value/type.
+- [x] Query scalar instances using the `.0` suffix during implementation.
+- [x] Show actual agent values, not the example numbers printed in the handout.
 
 | ID | Object |
 | --- | --- |
@@ -39,7 +39,7 @@ Send requests to an SNMP agent running on a PC and present responses using an at
 
 The screenshot includes an empty table row 13, but the written requirement explicitly excludes the TCP table. Do not query or display connection-table contents.
 
-The handout links to an MIB-II reference. Consult it when implementing object metadata; it has not yet been independently checked.
+The handout's Hitachi reference returned HTTP 403 during implementation. Object names, suffixes, and descriptions were checked against the primary MIB-II specification, [RFC 1213](https://www.rfc-editor.org/rfc/rfc1213.html), including its TCP group. No TCP connection-table contents are queried or displayed.
 
 ## Part 2: OpenSSL and Windows Batch
 

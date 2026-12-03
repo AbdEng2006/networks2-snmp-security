@@ -1,5 +1,7 @@
 # Lesson 1: From an SNMP check to a web page
 
+This lesson documents the original single-object implementation. The current six-object version is explained in [Lesson 2](lesson-02-system-group.md); variable names and rendering now follow that newer design.
+
 ## Goal and supporting files
 
 Follow one piece of data from a Windows SNMP agent into a PHP variable and then into a browser page. This lesson implements only `sysDescr.0`, not the full System page.

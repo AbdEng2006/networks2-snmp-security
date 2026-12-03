@@ -71,7 +71,7 @@ On this workstation, installation initially remained in progress while Windows U
 
 In `services.msc`, open **SNMP Service > Properties > Security**. Add a project-specific community with **READ WRITE** rights for the assignment's eventual editable objects. Select **Accept SNMP packets from these hosts**, add `127.0.0.1` for this local-only setup, apply the settings, and restart the service. Never put the real community into committed instructions or screenshots.
 
-The agent is installed and the local READ WRITE community is saved in ignored `config/local.php`. Its value is intentionally omitted here. A live read has passed; writes have not yet been tested.
+The agent is installed and the local READ WRITE community is saved in ignored `config/local.php`. Its value is intentionally omitted here. Live reads and writes to contact, name, and location have passed; temporary test values were restored and verified.
 
 For a new workstation, configure a READ WRITE community in the SNMP Service and restrict accepted managers to `127.0.0.1`. Save the matching PHP configuration with:
 

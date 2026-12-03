@@ -17,6 +17,8 @@
 
 # Local tools, temporary files, and evidence awaiting review
 /tmp/
+/.archify/
+/output/
 /tools/
 /vendor/
 /.idea/
