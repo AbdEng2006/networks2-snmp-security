@@ -4,9 +4,30 @@
 
 `gen_cpp.bat` uses OpenSSL to generate an encrypted RSA private key and a self-signed X.509 certificate. It extracts the public key from the certificate and opens all three PEM files in Notepad.
 
+## Prerequisites
+
+- Windows Command Prompt (CMD).
+- Git available in CMD. If needed, install Git and open a new CMD window. [Official Git for Windows download](https://git-scm.com/install/windows)
+- Portable OpenSSL 3.2.4 in the project layout described below.
+- Windows Notepad for viewing the PEM files and Windows `FC.exe` for binary comparisons.
+
+Run `git --version` in CMD to verify Git is available. Part 2 runs independently of PHP, SNMP, and Part 1. The batch scripts use the project-relative OpenSSL executable, so no permanent PATH change is required for OpenSSL.
+
 ## Get the branch
 
-Open Windows Command Prompt (CMD) in the repository root. If this is your first checkout of the branch, run:
+### Fresh clone
+
+From CMD, run these commands from the folder where you want to keep the project.
+
+```cmd
+git clone https://github.com/AbdEng2006/networks2-snmp-security.git
+cd networks2-snmp-security
+git switch --track origin/feature/security
+```
+
+### Existing clone
+
+Open CMD in the repository root. If you have never checked out `feature/security` locally, run:
 
 ```cmd
 git fetch origin
@@ -18,7 +39,7 @@ If you already have a local `feature/security` branch, run:
 ```cmd
 git fetch origin
 git switch feature/security
-git pull --ff-only
+git pull --ff-only origin feature/security
 ```
 
 ## Set up portable OpenSSL
@@ -52,7 +73,7 @@ From the repository root, replace the quoted placeholder with your actual name. 
 gen_cpp.bat "Actual Student Name"
 ```
 
-Enter your own details directly in the terminal when OpenSSL prompts.
+Enter your own details directly in the terminal when OpenSSL prompts. Replace sample defaults such as `AU`, `Some-State`, and `Internet Widgits Pty Ltd` with your actual information. To skip an optional field, enter a single dot if it has a default, or press Enter if it has no default.
 
 | Prompt | What to enter |
 | --- | --- |
@@ -63,6 +84,7 @@ Enter your own details directly in the terminal when OpenSSL prompts.
 | Organization Name | Your university registration number and father's name, together in this field. |
 | Organizational Unit Name | Your surname. |
 | Common Name | Your actual student name, matching the command-line argument. |
+| Email Address | Optional. Press Enter to leave it blank. |
 
 With the bundled configuration, the script generates an RSA 2048-bit key and a certificate valid for 30 days. If you run it from the repository root, the files appear there and open in Notepad.
 
@@ -88,10 +110,10 @@ Each teammate runs the script with their own actual details. Send only your `<Yo
 
 Use Windows Command Prompt (CMD) and the same project-relative portable OpenSSL 3.2.4 setup shown above. Open CMD in the repository root and verify that `tools\git-openssl-3.2.4\usr\bin\openssl.exe version` reports `OpenSSL 3.2.4`.
 
-In a fresh checkout with no existing `test.txt`, create a sample file and run the batch script. Replace `YourName` with your name. Use double quotes if an argument contains spaces.
+The input must be an existing regular file. The first command creates a sample `test.txt` only if that path is absent. If `test.txt` already exists, the second command will use that file, so check it first. Replace `YourName` with your name. Use double quotes if an argument contains spaces.
 
 ```cmd
-echo Task 2 encryption and decryption test.>test.txt
+if not exist "test.txt" echo Task 2 encryption and decryption test.>test.txt
 encdec.bat test.txt YourName
 ```
 
@@ -136,4 +158,4 @@ The Windows CMD test used `encdec.bat test.txt Hala` with a 40-byte fixture in a
 | Repository scope | The fixture stayed intact and no unrelated project files changed. |
 | Directory input | Rejected with exit code `1` before generating a secret. |
 
-The script stops if any expected output already exists. Move or remove the existing outputs before rerunning. Never share or commit secret key files (`*key.hex`).
+The script stops if any expected output already exists. A failed run may leave partial outputs. Move or remove existing outputs, including any partial files, before retrying. Never share or commit secret key files (`*key.hex`).
