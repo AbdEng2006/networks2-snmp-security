@@ -213,7 +213,7 @@
             if (text == null) return;
             try { await navigator.clipboard.writeText(text.trim()); toast('Copied to clipboard'); } catch { toast('Clipboard unavailable. Select the value to copy it.'); }
         }
-        const link = event.target.closest('.nav-link');
+        const link = event.target.closest('.nav-link:not([data-full-navigation])');
         if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) {
             event.preventDefault();
             requestPage(link.href, {}, false, true);

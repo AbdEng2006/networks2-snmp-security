@@ -53,6 +53,7 @@ function pageStart(string $page, int $success, int $total, int $elapsed, string 
         <nav class="nav-links">
             <a href="/" class="nav-link <?= $isSystem ? 'active' : '' ?>" <?= $isSystem ? 'aria-current="page"' : '' ?>><?php icon('layout-dashboard'); ?><span>System overview</span><span class="nav-count">06</span></a>
             <a href="/tcp.php" class="nav-link <?= !$isSystem ? 'active' : '' ?>" <?= !$isSystem ? 'aria-current="page"' : '' ?>><?php icon('activity'); ?><span>TCP telemetry</span><span class="nav-count">14</span></a>
+            <a href="/security.php" class="nav-link" data-full-navigation><?php icon('shield'); ?><span>Security</span></a>
         </nav>
         <div class="sidebar-section">CONNECTION</div>
         <div class="agent-label"><span class="agent-icon"><?php icon('server'); ?></span><div><strong>Lab agent</strong><small>Configured local target</small></div></div>

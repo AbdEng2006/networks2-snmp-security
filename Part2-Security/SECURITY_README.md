@@ -1,5 +1,7 @@
 # Part 2 — Security
 
+This guide covers the two required standalone CMD workflows. For the optional NetScope browser interface, see the [Security GUI guide](GUI_BACKEND.md).
+
 ## Task 1 — Certificate and key generation
 
 `gen_cpp.bat` uses OpenSSL to generate an encrypted RSA private key and a self-signed X.509 certificate. It extracts the public key from the certificate and opens all three PEM files in Notepad.
