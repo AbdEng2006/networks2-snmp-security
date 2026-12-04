@@ -83,3 +83,57 @@ Each teammate runs the script with their own actual details. Send only your `<Yo
 | OpenSSL or its configuration is missing | Run both verification commands above. Recheck the extraction directory and make sure it contains `usr\bin` and `usr\ssl` directly beneath the portable bundle directory. |
 | An output file already exists | The script stops if any of the three output names already exists. Keep the existing files and review them before trying again. |
 | The script prints usage | Supply exactly one non-empty name argument. Put the full name in double quotes. |
+
+## Task 2 — Encryption, decryption, and SHA-256 hashing
+
+Use Windows Command Prompt (CMD) and the same project-relative portable OpenSSL 3.2.4 setup shown above. Open CMD in the repository root and verify that `tools\git-openssl-3.2.4\usr\bin\openssl.exe version` reports `OpenSSL 3.2.4`.
+
+In a fresh checkout with no existing `test.txt`, create a sample file and run the batch script. Replace `YourName` with your name. Use double quotes if an argument contains spaces.
+
+```cmd
+echo Task 2 encryption and decryption test.>test.txt
+encdec.bat test.txt YourName
+```
+
+The script performs these steps in order.
+
+1. Generate 32 random bytes and save them as 64 hexadecimal characters in the secret file.
+2. Encrypt the original using AES-256-CBC and PBKDF2, with the secret file supplied through `-pass file:`.
+3. Store the original file's SHA-256 hash in binary form.
+4. Decrypt the encrypted file using the same secret file.
+5. Compare the original and decrypted files byte for byte using `FC.exe /B`.
+6. Store the decrypted file's SHA-256 hash in binary form.
+7. Compare the two binary hash files using `FC.exe /B`.
+
+| Generated file | Purpose |
+| --- | --- |
+| `YourNamekey.hex` | Secret used for encryption and decryption. |
+| `test.txt.enc` | Encrypted copy of the sample file. |
+| `test.txt.sha256` | Binary SHA-256 hash of the original file. |
+| `test.txt.dec` | Decrypted copy of the sample file. |
+| `test.txt.dec.sha256` | Binary SHA-256 hash of the decrypted file. |
+
+A successful run exits with code `0` and prints:
+
+```text
+File and SHA-256 comparisons passed.
+```
+
+### Verified test results
+
+The Windows CMD test used `encdec.bat test.txt Hala` with a 40-byte fixture in a temporary directory. **All 10 checks passed.**
+
+| Check | Verified result |
+| --- | --- |
+| Exit code | `0` |
+| Expected files | All five were created. |
+| Secret format | 64 hexadecimal characters plus one line-ending byte, for 65 bytes total. |
+| Encrypted file | 64 bytes and different from the original. |
+| Decrypted file | 40 bytes and identical to the original byte for byte. |
+| Hash file sizes | Both were 32 bytes. |
+| Hash comparison | The two hash files were identical. |
+| Git ignore coverage | All five output names matched the repository's ignore rules. |
+| Repository scope | The fixture stayed intact and no unrelated project files changed. |
+| Directory input | Rejected with exit code `1` before generating a secret. |
+
+The script stops if any expected output already exists. Move or remove the existing outputs before rerunning. Never share or commit secret key files (`*key.hex`).
