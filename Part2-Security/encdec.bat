@@ -5,7 +5,7 @@ if "%~1"=="" goto usage
 if "%~2"=="" goto usage
 if not "%3"=="" goto usage
 
-set "OPENSSL=%~dp0tools\git-openssl-3.2.4\usr\bin\openssl.exe"
+set "OPENSSL=%~dp0..\tools\git-openssl-3.2.4\usr\bin\openssl.exe"
 set "INPUT=%~f1"
 set "KEY=%~2key.hex"
 

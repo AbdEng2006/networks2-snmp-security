@@ -4,7 +4,7 @@ setlocal DisableDelayedExpansion
 if "%~1"=="" goto usage
 if not "%~2"=="" goto usage
 
-set "SSL=%~dp0tools\git-openssl-3.2.4\usr"
+set "SSL=%~dp0..\tools\git-openssl-3.2.4\usr"
 set "NAME=%~1"
 
 rem Protect any existing outputs.
