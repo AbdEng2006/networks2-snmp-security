@@ -13,7 +13,7 @@
 
 Run `git --version` in CMD to verify Git is available. Part 2 runs independently of PHP, SNMP, and Part 1. The batch scripts use the project-relative OpenSSL executable, so no permanent PATH change is required for OpenSSL.
 
-## Get the branch
+## Get the project
 
 ### Fresh clone
 
@@ -22,36 +22,30 @@ From CMD, run these commands from the folder where you want to keep the project.
 ```cmd
 git clone https://github.com/AbdEng2006/networks2-snmp-security.git
 cd networks2-snmp-security
-git switch --track origin/feature/security
+git switch main
 ```
 
 ### Existing clone
 
-Open CMD in the repository root. If you have never checked out `feature/security` locally, run:
+Open CMD in the repository root and update local `main` with a fast-forward-only pull.
 
 ```cmd
-git fetch origin
-git switch --track origin/feature/security
-```
-
-If you already have a local `feature/security` branch, run:
-
-```cmd
-git fetch origin
-git switch feature/security
-git pull --ff-only origin feature/security
+git switch main
+git pull --ff-only origin main
 ```
 
 ## Set up portable OpenSSL
 
-Use the 64-bit portable OpenSSL 3.2.4 bundled with PortableGit 2.48.1. The bundle is a local prerequisite because Git ignores `tools/`. The batch file locates OpenSSL relative to itself, so no PATH setup is needed.
+Use the 64-bit portable OpenSSL 3.2.4 bundled with PortableGit 2.48.1. The bundle is a local prerequisite because Git ignores `tools/`. Both batch files locate OpenSSL in the repository-level tools directory relative to their own location, so no PATH setup is needed.
 
 If the bundle is missing, download and run the self-extracting archive. Choose `tools\git-openssl-3.2.4` inside the repository root as the extraction destination. Keep the full extracted directory structure so OpenSSL can find its supporting files. [Official PortableGit 2.48.1 download (64-bit)](https://github.com/git-for-windows/git/releases/download/v2.48.1.windows.1/PortableGit-2.48.1-64-bit.7z.exe)
 
 The key paths relative to the repository root are:
 
 ```text
-gen_cpp.bat
+Part2-Security\gen_cpp.bat
+Part2-Security\encdec.bat
+Part2-Security\SECURITY_README.md
 tools\git-openssl-3.2.4\usr\bin\openssl.exe
 tools\git-openssl-3.2.4\usr\ssl\openssl.cnf
 ```
@@ -70,7 +64,7 @@ The first command should report `OpenSSL 3.2.4`. The second should list `openssl
 From the repository root, replace the quoted placeholder with your actual name. Keep the quotes, especially if the name contains spaces.
 
 ```cmd
-gen_cpp.bat "Actual Student Name"
+Part2-Security\gen_cpp.bat "Actual Student Name"
 ```
 
 Enter your own details directly in the terminal when OpenSSL prompts. Replace sample defaults such as `AU`, `Some-State`, and `Internet Widgits Pty Ltd` with your actual information. To skip an optional field, enter a single dot if it has a default, or press Enter if it has no default.
@@ -86,7 +80,7 @@ Enter your own details directly in the terminal when OpenSSL prompts. Replace sa
 | Common Name | Your actual student name, matching the command-line argument. |
 | Email Address | Optional. Press Enter to leave it blank. |
 
-With the bundled configuration, the script generates an RSA 2048-bit key and a certificate valid for 30 days. If you run it from the repository root, the files appear there and open in Notepad.
+With the bundled configuration, the script generates an RSA 2048-bit key and a certificate valid for 30 days. The files appear in your current CMD directory and open in Notepad. The example runs from the repository root.
 
 | File | Purpose |
 | --- | --- |
@@ -110,11 +104,11 @@ Each teammate runs the script with their own actual details. Send only your `<Yo
 
 Use Windows Command Prompt (CMD) and the same project-relative portable OpenSSL 3.2.4 setup shown above. Open CMD in the repository root and verify that `tools\git-openssl-3.2.4\usr\bin\openssl.exe version` reports `OpenSSL 3.2.4`.
 
-The input must be an existing regular file. The first command creates a sample `test.txt` only if that path is absent. If `test.txt` already exists, the second command will use that file, so check it first. Replace `YourName` with your name. Use double quotes if an argument contains spaces.
+The input must be an existing regular file. The secret file is written in your current CMD directory. The other four outputs are written beside the input file. The first command creates a sample `test.txt` only if that path is absent. If `test.txt` already exists, the second command will use that file, so check it first. Replace `YourName` with your name. Use double quotes if an argument contains spaces.
 
 ```cmd
 if not exist "test.txt" echo Task 2 encryption and decryption test.>test.txt
-encdec.bat test.txt YourName
+Part2-Security\encdec.bat test.txt YourName
 ```
 
 The script performs these steps in order.
