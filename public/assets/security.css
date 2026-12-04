@@ -1,0 +1,30 @@
+.security-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; }
+.security-card { padding: clamp(18px, 2.8vw, 30px); min-width: 0; }
+.security-title { display: flex; align-items: flex-start; gap: 14px; }
+.security-title h2 { margin: 0 0 5px; font-size: 20px; }
+.security-title p, .security-form p, .security-fallback p { color: var(--muted); line-height: 1.55; }
+.security-title p { margin: 0; }
+.security-form { display: grid; gap: 10px; margin-top: 24px; }
+.security-form label, .security-fallback strong { font-weight: 650; }
+.security-form input { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: inherit; min-width: 0; }
+.security-form input::file-selector-button { background: var(--panel-raised); color: var(--text); border: 1px solid var(--line); border-radius: 5px; margin-right: 10px; padding: 6px 9px; cursor: pointer; }
+.security-form p { margin: 0; }
+.security-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.security-instructions, .security-fallback { background: var(--panel-raised); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.security-instructions summary { cursor: pointer; font-weight: 600; }
+.security-instructions dl { display: grid; gap: 6px 12px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+.security-instructions dd { margin: 0; color: var(--muted); }
+.security-instructions p { margin-top: 10px; }
+.security-fallback { margin-top: 14px; }
+.security-fallback code { display: block; overflow-wrap: anywhere; }
+.security-status:empty { display: none; }
+.security-status { margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid currentColor; background: var(--panel-raised); color: var(--cyan); }
+.security-status[data-state="success"] { color: var(--accent); }
+.security-status[data-state="failure"], #security-server { color: var(--red); }
+.security-results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px 12px; margin: 16px 0 0; }
+.security-results dd { margin: 0; overflow-wrap: anywhere; }
+.security-files { margin: 16px 0 0; padding: 0; list-style: none; }
+.security-files li { border-top: 1px solid var(--line); padding: 9px 0; overflow-wrap: anywhere; }
+.security-files a { color: var(--cyan); text-decoration: underline; }
+.security-card [hidden], #security-server[hidden] { display: none; }
+@media (max-width: 900px) { .security-grid { grid-template-columns: minmax(0, 1fr); } }
